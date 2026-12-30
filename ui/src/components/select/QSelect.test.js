@@ -1705,6 +1705,32 @@ describe('[QSelect API]', () => {
 
         expect(boolWrapper.get('input').element.value).toBe('false')
       })
+
+      test('cancels the mouse release only when the press focuses the input', async () => {
+        const wrapper = mountSelect({
+          modelValue: 'b',
+          useInput: true,
+          fillInput: true
+        })
+        await flushPromises()
+
+        const el = wrapper.get('input').element
+        const isPrevented = type =>
+          !el.dispatchEvent(
+            new MouseEvent(type, { bubbles: true, cancelable: true })
+          )
+
+        expect(isPrevented('mousedown')).toBe(false)
+        el.focus()
+        expect(el.value.slice(el.selectionStart, el.selectionEnd)).toBe('b')
+        // its default action drops the selection in WebKit
+        // (native behavior, so synthetic events cannot show it)
+        expect(isPrevented('mouseup')).toBe(true)
+
+        // already focused, so the click must be able to place the caret
+        expect(isPrevented('mousedown')).toBe(false)
+        expect(isPrevented('mouseup')).toBe(false)
+      })
     })
 
     describe('[(prop)new-value-mode]', () => {
