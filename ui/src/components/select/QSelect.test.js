@@ -1715,9 +1715,9 @@ describe('[QSelect API]', () => {
         await flushPromises()
 
         const el = wrapper.get('input').element
-        const isPrevented = type =>
+        const isPrevented = (type, button = 0) =>
           !el.dispatchEvent(
-            new MouseEvent(type, { bubbles: true, cancelable: true })
+            new MouseEvent(type, { bubbles: true, cancelable: true, button })
           )
 
         expect(isPrevented('mousedown')).toBe(false)
@@ -1730,6 +1730,12 @@ describe('[QSelect API]', () => {
         // already focused, so the click must be able to place the caret
         expect(isPrevented('mousedown')).toBe(false)
         expect(isPrevented('mouseup')).toBe(false)
+
+        // a middle click pastes on Linux, as the default action of its release
+        el.blur()
+        expect(isPrevented('mousedown', 1)).toBe(false)
+        el.focus()
+        expect(isPrevented('mouseup', 1)).toBe(false)
       })
     })
 

@@ -219,7 +219,7 @@ export default /*#__PURE__*/ createComponent({
       // user navigated or hovered to
       optionIndexFromModel = false,
       filterId = null,
-      // whether the input was not focused yet at its last mousedown
+      // whether the last mousedown was a primary one that focuses the input
       focusedByPress = false,
       defaultInputValue,
       transitionShowComputed,
@@ -513,7 +513,7 @@ export default /*#__PURE__*/ createComponent({
         onKeypress: onTargetKeypress,
         onFocus: selectInputText,
         onMousedown(e) {
-          focusedByPress = !e.target.matches(':focus')
+          focusedByPress = e.button === 0 && !e.target.matches(':focus')
         },
         onMouseup(e) {
           // when a press brings the focus, the default action of its release
